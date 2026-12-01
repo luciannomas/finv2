@@ -175,8 +175,9 @@ export default function PlantasPage() {
     setLoadingNuevas(true)
     setNuevasStatus('idle')
     try {
-      const r = await fetch('/api/add-nuevas-plantas', { method: 'POST' })
-      if (!r.ok) throw new Error('fallo')
+      const r1 = await fetch('/api/add-nuevas-plantas', { method: 'POST' })
+      const r2 = await fetch('/api/cosechar-autos', { method: 'POST' })
+      if (!r1.ok || !r2.ok) throw new Error('fallo')
       await loadData()
       setNuevasStatus('ok')
       setTimeout(() => setNuevasStatus('idle'), 2000)
