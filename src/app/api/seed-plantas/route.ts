@@ -25,6 +25,11 @@ const SEED_DATA = [
   { numero: 9, raza: 'Northern',      banco: 'BSF', inicio: '2026-10-11', tipo: 'auto', maceta: 11, productos: ['Eden'], estatus: 'chica', cultivo: 'indoor' },
   { numero: 9, raza: 'Northern',      banco: 'BSF', inicio: '2026-10-11', tipo: 'auto', maceta: 11, productos: ['Eden'], estatus: 'chica', cultivo: 'indoor' },
   { numero: 9, raza: 'Northern',      banco: 'BSF', inicio: '2026-10-11', tipo: 'auto', maceta: 11, productos: ['Eden'], estatus: 'chica', cultivo: 'indoor' },
+  { numero: 15, raza: 'Kerosene', banco: 'Dutch Passion', inicio: '2026-11-15', tipo: 'fem',  maceta: 1, feno: 'f1', productos: ['Eden'], estatus: 'chica', cultivo: 'indoor' },
+  { numero: 15, raza: 'Kerosene', banco: 'Dutch Passion', inicio: '2026-11-15', tipo: 'fem',  maceta: 1, feno: 'f2', productos: ['Eden'], estatus: 'chica', cultivo: 'indoor' },
+  { numero: 16, raza: 'Somango',  banco: 'Semishop',      inicio: '2026-11-15', tipo: 'auto', maceta: 1, productos: ['Eden'], estatus: 'chica', cultivo: 'indoor' },
+  { numero: 16, raza: 'Somango',  banco: 'Semishop',      inicio: '2026-11-15', tipo: 'auto', maceta: 1, productos: ['Eden'], estatus: 'chica', cultivo: 'indoor' },
+  { numero: 16, raza: 'Somango',  banco: 'Semishop',      inicio: '2026-11-15', tipo: 'auto', maceta: 1, productos: ['Eden'], estatus: 'chica', cultivo: 'indoor' },
 ]
 
 // POST /api/seed-plantas — public, uses session userId or body userId
