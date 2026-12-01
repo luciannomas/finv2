@@ -168,10 +168,17 @@ export default function PlantasPage() {
     setLoading(false)
   }
 
+  const FIX_KEY = 'plantas-fix-dic2026'
   const [loadingNuevas, setLoadingNuevas] = useState(false)
   const [nuevasStatus, setNuevasStatus] = useState<'idle' | 'ok' | 'error'>('idle')
+  const [nuevasDone, setNuevasDone] = useState(false)
+
+  useEffect(() => {
+    try { if (localStorage.getItem(FIX_KEY) === '1') setNuevasDone(true) } catch {}
+  }, [])
 
   async function handleAddNuevas() {
+    if (nuevasDone || loadingNuevas) return
     setLoadingNuevas(true)
     setNuevasStatus('idle')
     try {
@@ -180,7 +187,8 @@ export default function PlantasPage() {
       if (!r1.ok || !r2.ok) throw new Error('fallo')
       await loadData()
       setNuevasStatus('ok')
-      setTimeout(() => setNuevasStatus('idle'), 2000)
+      setNuevasDone(true)
+      try { localStorage.setItem(FIX_KEY, '1') } catch {}
     } catch {
       setNuevasStatus('error')
       setTimeout(() => setNuevasStatus('idle'), 3000)
@@ -384,8 +392,9 @@ export default function PlantasPage() {
         <div className="flex items-center gap-2">
           <button
             onClick={handleAddNuevas}
-            disabled={loadingNuevas}
-            className={`px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 disabled:opacity-50 transition-all duration-300 ${
+            disabled={loadingNuevas || nuevasDone}
+            className={`px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 disabled:opacity-60 transition-all duration-300 ${
+              nuevasDone               ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25' :
               nuevasStatus === 'ok'    ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' :
               nuevasStatus === 'error' ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' :
                                          'bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700'
@@ -393,11 +402,11 @@ export default function PlantasPage() {
           >
             {loadingNuevas
               ? <Loader2 size={14} className="animate-spin" />
-              : nuevasStatus === 'ok'    ? '✓'
+              : nuevasDone || nuevasStatus === 'ok' ? '✓'
               : nuevasStatus === 'error' ? '✗'
               : <RefreshCw size={14} />
             }
-            {nuevasStatus === 'idle' && 'Actualizar'}
+            {nuevasDone ? 'Hecho' : (nuevasStatus === 'idle' ? 'Actualizar' : '')}
           </button>
           <Button size="icon" onClick={openCreate} className="w-11 h-11 rounded-2xl">
             <Plus size={20} />
