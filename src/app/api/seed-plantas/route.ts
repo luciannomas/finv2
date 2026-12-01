@@ -30,6 +30,10 @@ const SEED_DATA = [
   { numero: 16, raza: 'Somango',  banco: 'Semishop',      inicio: '2026-11-15', tipo: 'auto', maceta: 1, productos: ['Eden'], estatus: 'chica', cultivo: 'indoor' },
   { numero: 16, raza: 'Somango',  banco: 'Semishop',      inicio: '2026-11-15', tipo: 'auto', maceta: 1, productos: ['Eden'], estatus: 'chica', cultivo: 'indoor' },
   { numero: 16, raza: 'Somango',  banco: 'Semishop',      inicio: '2026-11-15', tipo: 'auto', maceta: 1, productos: ['Eden'], estatus: 'chica', cultivo: 'indoor' },
+  { numero: 17, raza: 'xxx',      banco: 'Semishop',      inicio: '2026-11-15', tipo: 'auto', maceta: 1, productos: ['Eden'], estatus: 'chica', cultivo: 'indoor' },
+  { numero: 17, raza: 'xxx',      banco: 'Semishop',      inicio: '2026-11-15', tipo: 'auto', maceta: 1, productos: ['Eden'], estatus: 'chica', cultivo: 'indoor' },
+  { numero: 17, raza: 'xxx',      banco: 'Semishop',      inicio: '2026-11-15', tipo: 'auto', maceta: 1, productos: ['Eden'], estatus: 'chica', cultivo: 'indoor' },
+  { numero: 17, raza: 'xxx',      banco: 'Semishop',      inicio: '2026-11-15', tipo: 'auto', maceta: 1, productos: ['Eden'], estatus: 'chica', cultivo: 'indoor' },
 ]
 
 // POST /api/seed-plantas — public, uses session userId or body userId

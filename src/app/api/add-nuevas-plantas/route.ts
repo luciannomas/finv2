@@ -9,6 +9,10 @@ const NUEVAS = [
   { numero: 16, raza: 'Somango',  banco: 'Semishop',      tipo: 'auto', feno: null, inicio: '2026-11-15', maceta: 1 },
   { numero: 16, raza: 'Somango',  banco: 'Semishop',      tipo: 'auto', feno: null, inicio: '2026-11-15', maceta: 1 },
   { numero: 16, raza: 'Somango',  banco: 'Semishop',      tipo: 'auto', feno: null, inicio: '2026-11-15', maceta: 1 },
+  { numero: 17, raza: 'xxx',      banco: 'Semishop',      tipo: 'auto', feno: null, inicio: '2026-11-15', maceta: 1 },
+  { numero: 17, raza: 'xxx',      banco: 'Semishop',      tipo: 'auto', feno: null, inicio: '2026-11-15', maceta: 1 },
+  { numero: 17, raza: 'xxx',      banco: 'Semishop',      tipo: 'auto', feno: null, inicio: '2026-11-15', maceta: 1 },
+  { numero: 17, raza: 'xxx',      banco: 'Semishop',      tipo: 'auto', feno: null, inicio: '2026-11-15', maceta: 1 },
 ]
 
 export async function POST() {
@@ -17,19 +21,22 @@ export async function POST() {
 
   await connectDB()
 
-  const existing = await PlantModel.countDocuments({ userId: session.user!.id, numero: { $in: [15, 16] } })
-  if (existing > 0) {
+  const userId = session.user!.id
+  const existingNums: number[] = await PlantModel.distinct('numero', { userId })
+  const toInsert = NUEVAS.filter(p => !existingNums.includes(p.numero))
+
+  if (toInsert.length === 0) {
     return NextResponse.json({ success: true, created: 0, message: 'Ya estaban cargadas' })
   }
 
   const plants = await PlantModel.insertMany(
-    NUEVAS.map(p => ({
+    toInsert.map(p => ({
       ...p,
       productos: ['Eden'],
       estatus: 'chica',
       estado: 'vege',
       cultivo: 'indoor',
-      userId: session.user!.id,
+      userId,
     }))
   )
 

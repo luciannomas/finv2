@@ -168,7 +168,7 @@ export default function PlantasPage() {
     setLoading(false)
   }
 
-  const FIX_KEY = 'plantas-fix-dic2026'
+  const FIX_KEY = 'plantas-fix-dic2026-b'
   const [loadingNuevas, setLoadingNuevas] = useState(false)
   const [nuevasStatus, setNuevasStatus] = useState<'idle' | 'ok' | 'error'>('idle')
   const [nuevasDone, setNuevasDone] = useState(false)
