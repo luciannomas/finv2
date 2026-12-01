@@ -3,8 +3,8 @@ import { connectDB } from '@/lib/mongodb'
 import { PlantModel } from '@/lib/models'
 import { NextResponse } from 'next/server'
 
-// Marca como cosechadas hoy las autos #1-#9 (no toca la Somango #16 ni las fem).
-// Todas 10g salvo la Piña Express (#1) que da 30g.
+// Marca como cosechadas hoy las autos viejas #1-#5 (no toca las BSF #6-#9,
+// la Somango #16 ni las fem). Todas 10g salvo la Piña Express (#1) que da 30g.
 export async function POST() {
   const session = await auth()
   if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -15,7 +15,7 @@ export async function POST() {
   const userId = session.user!.id
 
   const resto = await PlantModel.updateMany(
-    { userId, numero: { $in: [2, 3, 4, 5, 6, 7, 8, 9] }, cosecha: null },
+    { userId, numero: { $in: [2, 3, 4, 5] }, cosecha: null },
     { $set: { cosecha: hoy, gramos: 10, estado: 'cosechada' } }
   )
 
