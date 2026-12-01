@@ -24,5 +24,15 @@ export async function POST() {
     { $set: { cosecha: hoy, gramos: 30, estado: 'cosechada' } }
   )
 
-  return NextResponse.json({ success: true, cosechadas: resto.modifiedCount + pina.modifiedCount })
+  // Revertir BSF #6-#9 si quedaron cosechadas por error: vuelven a pre flora, sin cosecha.
+  const revert = await PlantModel.updateMany(
+    { userId, numero: { $in: [6, 7, 8, 9] } },
+    { $set: { cosecha: null, gramos: null, estado: 'pre flora' } }
+  )
+
+  return NextResponse.json({
+    success: true,
+    cosechadas: resto.modifiedCount + pina.modifiedCount,
+    revertidas: revert.modifiedCount,
+  })
 }
