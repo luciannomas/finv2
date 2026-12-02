@@ -100,14 +100,6 @@ function formatFecha(dateStr: string): string {
   return `${d}/${m}/${y}`
 }
 
-// Days remaining until earliest harvest window (AUTO_MIN). Negative = ya en fecha.
-function diasHastaCosecha(plant: Plant): number {
-  if (plant.cosecha) return -999 // already harvested — goes to end
-  if (plant.tipo !== 'auto') return 9999 // fem: sin ventana por días, va al final de las activas
-  const dias = diasDesde(plant.inicio)
-  return AUTO_MIN - dias
-}
-
 function tamanoColor(tamano: string): string {
   const map: Record<string, string> = {
     'chica': 'bg-sky-500/20 text-sky-400',
@@ -141,8 +133,9 @@ export default function PlantasPage() {
   const { viewAsId } = useViewAs()
   const [plants, setPlants] = useState<Plant[]>([])
   const [loading, setLoading] = useState(true)
-  const [viewMode, setViewMode] = useState<'cards' | 'table'>('table')
-  const [sortByHarvest, setSortByHarvest] = useState(true)
+  const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards')
+  const [hideCosechadas, setHideCosechadas] = useState(false)
+  const [cosechaSort, setCosechaSort] = useState<'gramos' | 'recientes'>('gramos')
   const [filterMonth, setFilterMonth] = useState<string>('')
 
   const [showForm, setShowForm] = useState(false)
@@ -199,21 +192,29 @@ export default function PlantasPage() {
 
   useEffect(() => { loadData() }, [viewAsId])
 
-  const filteredPlants = filterMonth
-    ? plants.filter(p => {
-        if (viewMode === 'cards') {
-          return p.inicio.startsWith(filterMonth)
-        } else {
-          return !!p.cosecha && p.cosecha.startsWith(filterMonth)
-        }
-      })
-    : plants
+  const filteredPlants = plants.filter(p => {
+    if (filterMonth) {
+      if (viewMode === 'cards' && !p.inicio.startsWith(filterMonth)) return false
+      if (viewMode === 'table' && !(p.cosecha && p.cosecha.startsWith(filterMonth))) return false
+    }
+    if (viewMode === 'table') return !!p.cosecha          // Cosecha: solo cosechadas
+    if (viewMode === 'cards' && hideCosechadas) return !p.cosecha
+    return true
+  })
 
-  const sortedPlants = [...filteredPlants].sort((a, b) =>
-    sortByHarvest
-      ? diasHastaCosecha(a) - diasHastaCosecha(b)
-      : a.numero - b.numero
-  )
+  const sortedPlants = [...filteredPlants].sort((a, b) => {
+    if (viewMode === 'table') {
+      // Cosecha: por gramos desc, o por fecha de cosecha desc (más reciente primero)
+      return cosechaSort === 'gramos'
+        ? (b.gramos ?? -1) - (a.gramos ?? -1)
+        : (b.cosecha || '').localeCompare(a.cosecha || '')
+    }
+    // Plantas: cosechadas al final; el resto por días (cerca de 90 primero)
+    const ac = !!a.cosecha, bc = !!b.cosecha
+    if (ac !== bc) return ac ? 1 : -1
+    if (!ac) return diasDesde(b.inicio) - diasDesde(a.inicio)
+    return (b.cosecha || '').localeCompare(a.cosecha || '')
+  })
 
   function openCreate() {
     setEditingPlant(null)
@@ -422,10 +423,7 @@ export default function PlantasPage() {
         ] as { id: 'cards' | 'table'; label: string }[]).map(tab => (
           <button
             key={tab.id}
-            onClick={() => {
-              setViewMode(tab.id)
-              setSortByHarvest(tab.id === 'table')
-            }}
+            onClick={() => setViewMode(tab.id)}
             className={`flex-1 py-2 rounded-xl text-sm font-semibold transition-all ${
               viewMode === tab.id
                 ? 'bg-slate-700 text-white shadow-sm'
@@ -483,6 +481,34 @@ export default function PlantasPage() {
               className="flex-1 bg-slate-800 border border-slate-700 text-slate-400 text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500"
               placeholder="Filtrar por mes"
             />
+          )}
+        </div>
+      )}
+
+      {!loading && plants.length > 0 && (
+        <div className="flex items-center gap-2 mb-4">
+          {viewMode === 'cards' ? (
+            <button
+              onClick={() => setHideCosechadas(v => !v)}
+              className={`text-xs font-medium rounded-xl px-3 py-2 border transition-colors ${
+                hideCosechadas
+                  ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                  : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
+              }`}
+            >
+              {hideCosechadas ? '🌱 Solo activas' : 'Ocultar cosechadas'}
+            </button>
+          ) : (
+            <button
+              onClick={() => setCosechaSort(s => (s === 'gramos' ? 'recientes' : 'gramos'))}
+              className={`text-xs font-medium rounded-xl px-3 py-2 border transition-colors ${
+                cosechaSort === 'recientes'
+                  ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                  : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
+              }`}
+            >
+              {cosechaSort === 'gramos' ? 'Orden: más gramos' : 'Orden: últimas cosecha'}
+            </button>
           )}
         </div>
       )}
